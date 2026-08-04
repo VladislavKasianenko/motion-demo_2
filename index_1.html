@@ -1,0 +1,1814 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Моушен-токены — стенд сравнения</title>
+<style>
+  :root{
+    --paper:#E7EBE8;
+    --panel:#F6F8F6;
+    --ink:#14201B;
+    --muted:#6B7A72;
+    --line:#C9D2CC;
+    --line-soft:#DDE4DF;
+    --signal:#1E49C9;
+    --signal-soft:#E3E9FB;
+    --flat:#9AA6A0;
+    --note:#A4501C;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  }
+
+  *{box-sizing:border-box}
+
+  body{
+    margin:0;
+    background:var(--paper);
+    background-image:
+      repeating-linear-gradient(to right,rgba(20,32,27,.035) 0 1px,transparent 1px 8px),
+      repeating-linear-gradient(to bottom,rgba(20,32,27,.035) 0 1px,transparent 1px 8px);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:15px;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .wrap{max-width:960px;margin:0 auto;padding:48px 24px 96px}
+
+  /* ---------- header ---------- */
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin:0 0 18px;
+  }
+  h1{
+    font-family:var(--mono);
+    font-size:clamp(26px,4.4vw,40px);
+    font-weight:600;
+    letter-spacing:-.01em;
+    line-height:1.12;
+    margin:0 0 16px;
+  }
+  .lede{max-width:60ch;margin:0 0 28px;color:#38473F}
+
+  .rswitch{
+    display:flex;align-items:center;gap:14px;
+    border:1px solid var(--line);
+    background:var(--panel);
+    padding:14px 16px;
+    margin-bottom:56px;
+  }
+  .rswitch label{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+  .rswitch p{margin:0;font-size:13px;color:var(--muted);flex:1;min-width:200px}
+  .rswitch input{width:16px;height:16px;accent-color:var(--signal);cursor:pointer}
+
+  /* ---------- bench ---------- */
+  .bench{border-top:1px solid var(--ink);padding-top:20px;margin-bottom:72px}
+  .bench-tag{
+    font-family:var(--mono);font-size:11px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--signal);margin:0 0 10px;
+  }
+  .bench h2{font-family:var(--mono);font-size:22px;font-weight:600;margin:0 0 10px}
+  .bench .why{max-width:62ch;margin:0 0 26px;color:#38473F}
+  .sub{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:34px 0 12px}
+
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:660px){.pair{grid-template-columns:1fr}}
+
+  .cell{border:1px solid var(--line);background:var(--panel);padding:0;overflow:hidden}
+  .cell.good{border-color:var(--signal)}
+  .cell-head{
+    display:flex;justify-content:space-between;align-items:baseline;gap:8px;
+    padding:10px 12px;border-bottom:1px solid var(--line-soft);
+    font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+  }
+  .cell.good .cell-head{color:var(--signal);border-bottom-color:var(--signal-soft);background:#FBFCFF}
+  .cell-head span:last-child{letter-spacing:0;text-transform:none;color:var(--muted);font-size:11px}
+  .cell.good .cell-head span:last-child{color:#4B62B8}
+
+  .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+
+  button.act{
+    font-family:var(--mono);font-size:12px;letter-spacing:.04em;
+    background:var(--ink);color:var(--paper);border:0;
+    padding:9px 14px;cursor:pointer;
+  }
+  button.act:hover{background:#26382F}
+  button.act.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+  button.act.ghost:hover{background:#DFE5E1}
+  button.act:focus-visible,input:focus-visible,.icon:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+
+  .readout{
+    font-family:var(--mono);font-size:12px;color:var(--muted);
+    margin-left:auto;text-align:right;min-width:150px;
+  }
+  .readout b{color:var(--signal);font-weight:600}
+
+  .params{display:flex;flex-wrap:wrap;gap:26px;align-items:flex-start;margin-top:20px}
+  .param{min-width:210px}
+  .param>.plabel{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  .radios{display:flex;flex-direction:column;gap:9px}
+  .radios label{display:flex;gap:9px;align-items:flex-start;font-size:13px;cursor:pointer;max-width:38ch;color:#38473F}
+  .radios input{margin-top:4px;accent-color:var(--signal);flex:none}
+  .radios b{color:var(--ink)}
+  .meters{display:flex;gap:26px;flex-wrap:wrap;margin-top:20px;font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.02em}
+  .meters div b{display:block;font-size:19px;color:var(--ink);font-weight:600;letter-spacing:-.01em;margin-bottom:2px}
+  .meters div.hot b{color:var(--note)}
+
+  .trace-wrap{border-top:1px solid var(--line-soft);background:#F1F4F2;padding:8px 12px 6px}
+  .trace-wrap canvas{display:block;width:100%;height:96px}
+  .phone{background:#EDF1EE;padding:12px}
+  .screen{background:#fff;border:1px solid var(--line);border-radius:12px;height:290px;overflow:hidden;display:flex;flex-direction:column}
+  .screen-bar{height:30px;border-bottom:1px solid var(--line-soft);display:flex;align-items:center;padding:0 12px;flex:none;
+    font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#9AA6A0}
+  .screen-body{flex:1;overflow:hidden;padding:9px 11px}
+  .screen-body.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}
+  .fitem{opacity:0}
+  .frow{display:flex;gap:10px;align-items:center;padding:6px 0}
+  .thumb{width:34px;height:34px;border-radius:8px;background:#E9EDEB;flex:none}
+  .flines{flex:1;min-width:0}
+  .fname{font-size:12px;line-height:1.25;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fsub{font-size:11px;color:var(--muted)}
+  .fprice{font-family:var(--mono);font-size:11px;color:var(--ink);flex:none}
+  .fitem .pic{height:58px;border-radius:8px;background:#E9EDEB;margin-bottom:6px}
+  .ln{height:8px;border-radius:2px;background:#E9EDEB;margin-bottom:6px}
+  .ln.short{width:46%;margin-bottom:0}
+  .sk{position:relative;overflow:hidden}
+  .sk::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.8),transparent);animation:shim 1200ms linear infinite}
+  @keyframes shim{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+
+  .cstage{position:relative;height:150px;background:#EDF1EE;overflow:hidden;display:flex;align-items:center;padding:0 14px}
+  .ccard{width:112px;height:72px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 12px 0;flex:none;will-change:transform,opacity}
+  .ccard.alt{border-color:var(--signal)}
+  .ccard .ln{background:#E4E9E6}
+  .cell-head .tag-p{color:var(--ink)}
+  .cell-head .tag-e{color:var(--signal)}
+  .trace-legend i.k-prod{border-top:2px solid var(--ink)}
+  .trace-legend i.k-expr{border-top:2px solid var(--signal)}
+  .trace-legend i.k-lin{border-top:1px dotted #9AA6A0}
+
+  .trace-legend i{display:inline-block;width:14px;height:0;border-top:2px solid var(--signal);vertical-align:middle;margin-right:5px}
+  .trace-legend i.k-curve{border-top:2px dashed var(--ink)}
+  .trace-legend{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#9AA6A0;padding-top:2px}
+
+  .notice{
+    font-size:13px;color:#38473F;border-left:2px solid var(--note);
+    padding:2px 0 2px 12px;margin:18px 0 0;max-width:66ch;
+  }
+  .notice b{color:var(--note)}
+
+  /* ---------- 1. spring ---------- */
+  .stage{position:relative;height:216px;background:#EDF1EE;touch-action:none;cursor:grab;overflow:hidden}
+  .stage:active{cursor:grabbing}
+  .stage-hint{
+    position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;
+    padding-top:14px;font-family:var(--mono);font-size:11px;color:#9AA6A0;pointer-events:none;
+    letter-spacing:.08em;text-transform:uppercase;
+  }
+  .sheet{
+    position:absolute;left:10px;right:10px;bottom:-6px;height:196px;
+    background:#fff;border:1px solid var(--line);border-bottom:0;
+    border-radius:14px 14px 0 0;padding:12px 14px;
+    will-change:transform;
+  }
+  .grabber{width:36px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 14px}
+  .srow{height:9px;border-radius:2px;background:#EEF1EF;margin-bottom:9px}
+  .srow:nth-child(2){width:70%}
+  .srow:nth-child(3){width:88%}
+  .srow:nth-child(4){width:52%}
+  .sbtn{height:30px;border-radius:6px;background:var(--flat);margin-top:14px}
+  .cell.good .sbtn{background:var(--signal)}
+
+  /* ---------- 2. transform ---------- */
+  .tstage{position:relative;height:150px;background:#EDF1EE;overflow:hidden}
+  .toast{
+    position:absolute;left:12px;right:12px;bottom:12px;
+    background:var(--ink);color:var(--paper);border-radius:8px;
+    padding:11px 13px;font-size:13px;
+    opacity:0;will-change:transform,opacity;
+  }
+  .toast .tsub{display:block;font-family:var(--mono);font-size:10px;color:#9FB0A7;letter-spacing:.06em;margin-top:3px}
+
+  .slider-row{display:flex;align-items:center;gap:14px;margin-top:18px;flex-wrap:wrap}
+  .slider-row label{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  input[type=range]{width:220px;accent-color:var(--signal)}
+  .ticks{font-family:var(--mono);font-size:11px;color:var(--muted)}
+  .ticks b{color:var(--signal);font-weight:600}
+
+  .pstage{height:96px;display:flex;align-items:center;justify-content:center;background:#EDF1EE}
+  .pbtn{
+    font-family:var(--sans);font-size:14px;font-weight:500;
+    background:var(--flat);color:#fff;border:0;border-radius:8px;
+    padding:12px 26px;cursor:pointer;
+  }
+  .cell.good .pbtn{background:var(--signal);transition:transform 70ms cubic-bezier(.2,0,.38,.9),background 70ms linear}
+  .cell.good .pbtn:active{transform:scale(var(--press,.97))}
+  .pbtn:active{background:#7F8C85}
+  .cell.good .pbtn:active{background:#1A3FAE}
+
+  /* ---------- 3. timing ---------- */
+  .istage{position:relative;height:112px;background:#EDF1EE;padding:34px 14px 0}
+  .icons{display:flex;gap:10px;justify-content:center;position:relative}
+  .icon{
+    width:40px;height:40px;border-radius:9px;border:1px solid var(--line);
+    background:#fff;cursor:default;position:relative;
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--mono);font-size:13px;color:var(--muted);
+  }
+  .tip{
+    position:absolute;bottom:calc(100% + 7px);left:50%;
+    transform:translateX(-50%);
+    background:var(--ink);color:var(--paper);
+    font-size:11px;white-space:nowrap;border-radius:5px;padding:4px 8px;
+    opacity:0;pointer-events:none;
+  }
+  .tip.show{opacity:1}
+  .finger{
+    position:absolute;top:8px;left:0;width:20px;height:20px;border-radius:50%;
+    background:rgba(30,73,201,.22);border:1px solid var(--signal);
+    opacity:0;pointer-events:none;
+  }
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px;padding:20px 14px;min-height:96px;background:#EDF1EE;align-content:flex-start}
+  .chip{
+    font-family:var(--sans);font-size:13px;
+    border:1px solid var(--line);background:#fff;border-radius:999px;
+    padding:6px 13px;opacity:0;
+  }
+  .chip.in{opacity:1}
+
+  .acc{background:#EDF1EE;padding:14px}
+  .acc-head{
+    display:flex;justify-content:space-between;align-items:center;
+    background:#fff;border:1px solid var(--line);border-radius:8px;
+    padding:11px 13px;font-size:14px;cursor:pointer;
+  }
+  .acc-head .chev{font-family:var(--mono);color:var(--muted);transition:transform 150ms cubic-bezier(.2,0,.38,.9)}
+  .acc.open .chev{transform:rotate(90deg)}
+  .acc-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows 150ms cubic-bezier(0,0,.38,.9)}
+  .acc.open .acc-body{grid-template-rows:1fr}
+  .acc-inner{overflow:hidden}
+  .acc-text{padding:11px 13px 2px;font-size:13px;color:#38473F;opacity:0}
+  .acc.open .acc-text{opacity:1}
+
+  .foot{border-top:1px solid var(--ink);padding-top:22px;margin-top:8px}
+  .foot h3{font-family:var(--mono);font-size:14px;font-weight:600;margin:0 0 12px;letter-spacing:.02em}
+  .foot ol{margin:0;padding-left:20px;max-width:66ch;color:#38473F}
+  .foot li{margin-bottom:9px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <p class="eyebrow">Моушен-токены · стенд сравнения</p>
+    <h1>Три настройки,<br>которые видно только в движении</h1>
+    <p class="lede">Слева — как получается, если настройки нет. Справа — как с ней. Всё остальное в паре одинаковое: длительность, кривая, размеры. Меняется только то, о чём идёт речь.</p>
+
+    <div class="rswitch">
+      <input type="checkbox" id="reduced">
+      <label for="reduced">Режим Reduced</label>
+      <p>Системная настройка «уменьшить анимацию». Включите в любой момент — увидите, что она делает с правой половиной каждой пары.</p>
+    </div>
+  </header>
+
+  <!-- ============ 1. SPRING ============ -->
+  <section class="bench">
+    <p class="bench-tag">Группа 01</p>
+    <h2>spring — пружина</h2>
+    <p class="why">Обычная анимация всегда начинает с нуля. Она не знает, что палец только что двигался быстро. Пружина знает: она принимает скорость пальца как начальную и продолжает движение без разрыва.</p>
+
+    <p class="sub">Потяните панель и отпустите — тянутся обе сразу</p>
+    <div class="pair">
+      <div class="cell">
+        <div class="cell-head"><span>без spring</span><span>350ms · кривая</span></div>
+        <div class="stage" data-stage="A">
+          <div class="stage-hint">тяните здесь</div>
+          <div class="sheet" id="sheetA">
+            <div class="grabber"></div>
+            <div class="srow"></div><div class="srow"></div><div class="srow"></div>
+            <div class="sbtn"></div>
+          </div>
+        </div>
+      </div>
+      <div class="cell good">
+        <div class="cell-head"><span>со spring</span><span>stiffness 650 · damping 1</span></div>
+        <div class="stage" data-stage="B">
+          <div class="stage-hint">тяните здесь</div>
+          <div class="sheet" id="sheetB">
+            <div class="grabber"></div>
+            <div class="srow"></div><div class="srow"></div><div class="srow"></div>
+            <div class="sbtn"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="act" id="flick">Резкий бросок вверх</button>
+      <button class="act ghost" id="interrupt">Перебить на середине</button>
+      <button class="act ghost" id="resetSheets">Сбросить</button>
+      <div class="readout">скорость пальца<br><b id="vel">0</b> px/сек</div>
+    </div>
+
+    <p class="notice"><b>Что заметить.</b> При броске левая панель на миг замирает и только потом доезжает — она отбросила скорость и начала заново. Правая продолжает лететь. При нажатии «перебить» левая спотыкается, потому что кривую нельзя прервать: она перезапускает отсчёт. Правая просто разворачивается.</p>
+    <p class="sub">Пружина целиком: три параметра на одном стенде</p>
+    <p class="why" style="margin-bottom:18px">У пружины три настройки, и они работают вместе. <b>Stiffness</b> (жёсткость) тянет к цели: больше — быстрее. <b>Damping</b> (затухание) гасит колебания: 1.0 и выше — без отскока, меньше — с отскоком. <b>Mass</b> (масса) сопротивляется и тому, и другому: тяжёлое трогается неохотно и дольше останавливается.</p>
+
+    <div class="cell good">
+      <div class="cell-head"><span>spring · настраивается ниже</span><span id="pgSpec">650 · 1.00 · 1.0</span></div>
+      <div class="stage" data-stage="pg" style="height:238px">
+        <div class="stage-hint">тяните здесь и отпускайте</div>
+        <div class="sheet" id="sheetP">
+          <div class="grabber"></div>
+          <div class="srow"></div><div class="srow"></div><div class="srow"></div>
+          <div class="sbtn"></div>
+        </div>
+      </div>
+      <div class="trace-wrap">
+        <canvas id="trace" height="96"></canvas>
+        <div class="trace-legend"><span>путь панели во времени</span><span>окно 1200 ms</span></div>
+      </div>
+    </div>
+
+    <div class="params">
+      <div class="param">
+        <span class="plabel">stiffness — жёсткость</span>
+        <input type="range" id="pgK" min="100" max="1400" step="10" value="650">
+        <div class="ticks" style="margin-top:7px">сейчас <b id="pgKv">650</b> &nbsp;·&nbsp; в системе 650 и 500</div>
+      </div>
+      <div class="param">
+        <span class="plabel">damping — затухание (ζ)</span>
+        <input type="range" id="pgZ" min="0.2" max="1.4" step="0.05" value="1">
+        <div class="ticks" style="margin-top:7px">сейчас <b id="pgZv">1.00</b> &nbsp;·&nbsp; в системе 1.0 и 0.6</div>
+      </div>
+      <div class="param">
+        <span class="plabel">mass — масса</span>
+        <input type="range" id="pgM" min="0.5" max="4" step="0.1" value="1">
+        <div class="ticks" style="margin-top:7px">сейчас <b id="pgMv">1.0</b> &nbsp;·&nbsp; в системе всегда 1</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="act" id="pgFlick">Резкий бросок вверх</button>
+      <button class="act ghost" id="pgToggle">Открыть / закрыть</button>
+      <button class="act ghost" data-preset="gesture">Токен gesture</button>
+      <button class="act ghost" data-preset="bouncy">Токен bouncy</button>
+      <button class="act ghost" data-preset="heavy">Тяжёлая</button>
+      <button class="act ghost" data-preset="loose">Разболтанная</button>
+    </div>
+
+    <div class="meters">
+      <div><b id="pgOmega">25.5</b>ω₀ рад/сек · частота</div>
+      <div><b id="pgSettle">157 ms</b>до полной остановки</div>
+      <div id="pgBounceCell"><b id="pgBounce">нет</b>отскок</div>
+      <div><b id="pgOver">0 %</b>перелёт за цель</div>
+      <div><b id="pgSwift">51.0</b>damping для SwiftUI</div>
+    </div>
+
+    <p class="notice"><b>С чего начать.</b> Нажмите «Токен gesture» — это настройка, которая стоит в системе: 650 / 1.0 / 1. Потом «Токен bouncy» — та же жёсткость, но затухание 0.6, и появляется отскок; в системе она разрешена только счётчику корзины. Дальше двигайте ползунки по одному и смотрите на кривую внизу.</p>
+    <p class="notice"><b>Как параметры связаны.</b> Частота считается как ω₀ = √(stiffness / mass) — то есть удвоить жёсткость и вдвое уменьшить массу даст одинаковый результат. Поэтому в системе масса зафиксирована на 1: она не даёт ничего нового, а параметров становится два вместо одного. Отскок зависит только от damping: ниже 1.0 — есть, от 1.0 — нет, независимо от остальных.</p>
+    <p class="notice"><b>Последний счётчик — самый практичный.</b> «Damping для SwiftUI» пересчитывается по формуле <code>2 × ζ × √(stiffness × mass)</code>. В Compose вы пишете <code>dampingRatio = 1.0</code>, в SwiftUI на тех же настройках нужно писать <code>damping: 51.0</code>. Двигайте любой ползунок — число меняется. Именно поэтому пересчёт должен делать сборщик токенов, а не человек: одна и та же строка «damping 1.0» на двух платформах даёт разные анимации.</p>
+
+    <p class="sub">Та же пружина, собранная только на duration и easing</p>
+    <p class="why" style="margin-bottom:18px">Пружины есть не везде: Carbon построен на кривых, CSS-переходы — это кривые, Material держит кривые как запасной вариант для платформ без физики. Значит нужна пара «кривая-двойник» для каждого пружинного токена. Ниже слева настоящая физика, справа — кривая Безье с подобранной длительностью. Коэффициенты подобраны численно по отклику пружины, а не на глаз. Тяните любую панель — двигаются обе.</p>
+
+    <div class="pair">
+      <div class="cell">
+        <div class="cell-head"><span>пружина · физика</span><span id="twSpringSpec">650 · 1.0 · 1</span></div>
+        <div class="stage" data-stage="tw">
+          <div class="stage-hint">тяните здесь</div>
+          <div class="sheet" id="sheetE">
+            <div class="grabber"></div>
+            <div class="srow"></div><div class="srow"></div><div class="srow"></div>
+            <div class="sbtn"></div>
+          </div>
+        </div>
+      </div>
+      <div class="cell good">
+        <div class="cell-head"><span>кривая-двойник · duration + easing</span><span id="twCurveSpec">290 ms</span></div>
+        <div class="stage" data-stage="tw">
+          <div class="stage-hint">тяните здесь</div>
+          <div class="sheet" id="sheetF">
+            <div class="grabber"></div>
+            <div class="srow"></div><div class="srow"></div><div class="srow"></div>
+            <div class="sbtn"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="trace-wrap">
+      <canvas id="trace2" height="96"></canvas>
+      <div class="trace-legend"><span><i class="k-spring"></i>пружина &nbsp;&nbsp;<i class="k-curve"></i>кривая</span><span>окно 600 ms</span></div>
+    </div>
+
+    <div class="params">
+      <div class="param">
+        <span class="plabel">какой токен воспроизводим</span>
+        <div class="radios">
+          <label><input type="radio" name="twMode" value="gesture" checked><span><b>gesture</b> — 650 / 1.0 / 1, без отскока.<br><code>290ms · cubic-bezier(0.27, 0.32, 0.14, 1)</code></span></label>
+          <label><input type="radio" name="twMode" value="bouncy"><span><b>bouncy</b> — 500 / 0.6 / 1, с отскоком.<br><code>400ms · cubic-bezier(0.49, 1.6, 0.15, 0.96)</code></span></label>
+        </div>
+      </div>
+      <div class="param">
+        <span class="plabel">длительность кривой</span>
+        <div class="radios">
+          <label><input type="radio" name="twVel" value="fixed" checked><span><b>Фиксированная</b> — как в токене. Совпадает с пружиной при отпускании без броска.</span></label>
+          <label><input type="radio" name="twVel" value="adaptive"><span><b>От скорости пальца</b> — <code>расстояние / скорость × 1.7</code>, зажато в 45–100 % базовой. Ближе к пружине на резком броске.</span></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="meters">
+      <div><b id="twVelOut">0</b>скорость пальца · px/сек</div>
+      <div><b id="twMs">290 ms</b>длительность кривой</div>
+      <div><b id="twOverS">0 %</b>перелёт · пружина</div>
+      <div><b id="twOverC">0 %</b>перелёт · кривая</div>
+      <div><b id="twDev">1.8 %</b>макс. расхождение хода</div>
+    </div>
+
+    <div class="controls">
+      <button class="act" id="twToggle">Открыть / закрыть</button>
+      <button class="act ghost" id="twFlick">Резкий бросок вверх</button>
+      <button class="act ghost" id="twSlow">Медленное отпускание</button>
+      <button class="act ghost" id="twInterrupt">Перебить на середине</button>
+      <button class="act ghost" id="twReset">Сбросить</button>
+    </div>
+
+    <p class="notice"><b>Начните с «Открыть / закрыть».</b> Это движение из покоя, и на графике две линии почти сливаются: расхождение 1.8 % хода у gesture и 8 % у bouncy, причём у bouncy оно приходится на первые проценты пути, а высота отскока совпадает — 9.3 % против 9.5 % у пружины. Глазом разницу поймать нельзя.</p>
+    <p class="notice"><b>Как подобраны коэффициенты.</b> Отклик пружины считается формулой: для затухания 1.0 это <code>1 − (1 + ωt)·e^(−ωt)</code>, где <code>ω = √(stiffness / mass)</code>. Длительность — момент, когда движение входит в коридор ±0.5 % и больше из него не выходит: 290 ms для gesture, 400 ms для bouncy. Контрольные точки Безье подобраны численно так, чтобы кривая совпала с этим откликом. Не «на глаз похоже» — измеренное совпадение.</p>
+    <p class="notice"><b>Теперь нажмите «Резкий бросок» с фиксированной длительностью.</b> Линии разошлись: пружина унесла накопленную скорость и доехала раньше, кривая идёт свои 290 ms. Переключите на «от скорости пальца» — расхождение почти исчезает. Это тот приём, которым жест эмулируется без физики: длительность считается из скорости и зажимается в рамки, чтобы медленное отпускание не растянулось на секунду.</p>
+    <p class="notice"><b>Что всё равно не воспроизводится.</b> Нажмите «Перебить на середине»: пружина разворачивается плавно, кривая перезапускает отсчёт и спотыкается. Прерываемость — единственное, чего кривой не добиться никакой подгонкой коэффициентов. Плюс отскок у кривой одинаков при любом броске, а у пружины растёт со скоростью.</p>
+    <p class="notice"><b>Что из этого идёт в систему.</b> У каждого пружинного токена появляется парный набор для платформ без физики. Пишем его в токен рядом, а не оставляем разработчику на усмотрение: <code>gesture → 290ms · cubic-bezier(0.27, 0.32, 0.14, 1)</code>, <code>bouncy → 400ms · cubic-bezier(0.49, 1.6, 0.15, 0.96)</code>. Формула адаптивной длительности описывается в документации компонента — это единственное место, где число законно живёт в коде.</p>
+    <p class="notice"><b>Где применяется пружина.</b> Ровно три места: bottom sheet под пальцем, возврат списка после pull-to-refresh, сдвиг стопки тостов. Больше нигде — во всех остальных случаях движение начинается с нуля, и пружина не нужна.</p>
+  </section>
+
+  <!-- ============ 2. TRANSFORM ============ -->
+  <section class="bench">
+    <p class="bench-tag">Группа 02</p>
+    <h2>transform — сдвиги и масштабы</h2>
+    <p class="why">Это не про время, а про расстояние. Появление без сдвига читается как «картинка сменилась». Появление со сдвигом — как «элемент пришёл откуда-то». Второе понятнее: видно направление.</p>
+
+    <p class="sub">Тост: одна длительность, одна кривая, разница только в сдвиге</p>
+    <div class="pair">
+      <div class="cell">
+        <div class="cell-head"><span>без transform</span><span>240ms · только opacity</span></div>
+        <div class="tstage">
+          <div class="toast" id="toastA">Товар добавлен в корзину<span class="tsub">opacity 0 → 1</span></div>
+        </div>
+      </div>
+      <div class="cell good">
+        <div class="cell-head"><span>с transform</span><span>240ms · opacity + сдвиг + масштаб</span></div>
+        <div class="tstage">
+          <div class="toast" id="toastB">Товар добавлен в корзину<span class="tsub" id="toastBsub">translateY 24 · scale 0.96</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="act" id="showToast">Показать тост</button>
+    </div>
+
+    <div class="slider-row">
+      <label for="offset">offset-large</label>
+      <input type="range" id="offset" min="0" max="32" step="1" value="24">
+      <span class="ticks">сейчас <b id="offsetVal">24</b> px &nbsp;·&nbsp; токены системы: 4 / 8 / 24</span>
+    </div>
+
+    <p class="notice"><b>Поставьте ползунок на 0</b> — и правая половина станет левой. Это и есть режим Reduced: он не выключает анимацию, он обнуляет сдвиг. Прозрачность остаётся, движение исчезает.</p>
+
+    <p class="sub">Нажатие: масштаб 0.97 против ничего</p>
+    <div class="pair">
+      <div class="cell">
+        <div class="cell-head"><span>без scale-press</span><span>только цвет</span></div>
+        <div class="pstage"><button class="pbtn">В корзину</button></div>
+      </div>
+      <div class="cell good">
+        <div class="cell-head"><span>со scale-press</span><span>70ms · scale 0.97</span></div>
+        <div class="pstage"><button class="pbtn" id="pressBtn">В корзину</button></div>
+      </div>
+    </div>
+
+    <p class="notice"><b>Что заметить.</b> Нажмите и подержите каждую. Левая меняет цвет — это отклик «система заметила». Правая ещё и проседает под пальцем — отклик «кнопка физически нажалась». Разница в 3% размера, но именно она делает касание осязаемым.</p>
+    <p class="notice"><b>Зачем токен, а не число на месте.</b> Без токена один разработчик сделает сдвиг тоста 8px, другой 24px — обоим кажется «чуть-чуть». На макете незаметно, в приложении компоненты живут по-разному.</p>
+  </section>
+
+  <!-- ============ 3. TIMING ============ -->
+  <section class="bench">
+    <p class="bench-tag">Группа 03</p>
+    <h2>timing — паузы и очередность</h2>
+    <p class="why">Это не длительность анимации, а пауза до неё. Три разных случая, и все три про ожидание: подождать, прежде чем показать; показать по очереди, а не разом; дать одному элементу опередить другой.</p>
+
+    <p class="sub">Задержка подсказки: 0 против 300ms</p>
+    <div class="pair">
+      <div class="cell">
+        <div class="cell-head"><span>без задержки</span><span>показ сразу</span></div>
+        <div class="istage">
+          <div class="icons" data-row="A">
+            <div class="finger" id="fingerA"></div>
+          </div>
+        </div>
+      </div>
+      <div class="cell good">
+        <div class="cell-head"><span>с задержкой</span><span>открытие 300ms · закрытие 100ms</span></div>
+        <div class="istage">
+          <div class="icons" data-row="B">
+            <div class="finger" id="fingerB"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="act" id="swipe">Провести пальцем по иконкам</button>
+      <div class="readout">или наведите курсор<br>и задержите его</div>
+    </div>
+
+    <p class="notice"><b>Что заметить.</b> При проходе слева вспыхивают пять подсказок подряд — это визуальный шум, который в приложении случается при каждом скролле. Справа не появляется ни одна: палец нигде не задержался на 300ms. Наведите курсор и подержите — подсказка появится.</p>
+
+    <p class="sub">Каскад: всё сразу против шага 30ms</p>
+    <div class="pair">
+      <div class="cell">
+        <div class="cell-head"><span>без каскада</span><span>stagger 0</span></div>
+        <div class="chips" id="chipsA"></div>
+      </div>
+      <div class="cell good">
+        <div class="cell-head"><span>с каскадом</span><span>stagger-small 30ms</span></div>
+        <div class="chips" id="chipsB"></div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="act" id="showChips">Показать фильтры</button>
+    </div>
+
+    <p class="notice"><b>Что заметить.</b> Слева группа появляется как плоская картинка. Справа читается как список, который выкладывается. Потолок — шесть элементов: при большем числе последний ждёт слишком долго, поэтому в системе есть <code>stagger-max 180ms</code>.</p>
+
+    <p class="sub">Загрузка экрана каталога: list и card</p>
+    <p class="why" style="margin-bottom:18px">Настоящий случай для каскада — момент, когда скелетон сменяется контентом. Здесь у каскада есть работа: он показывает, что список выкладывается, а не подменяется картинкой. Но именно здесь легче всего переборщить, потому что элементов много.</p>
+
+    <div class="pair">
+      <div class="cell">
+        <div class="cell-head"><span>без каскада</span><span>stagger 0</span></div>
+        <div class="phone">
+          <div class="screen">
+            <div class="screen-bar">Каталог</div>
+            <div class="screen-body" id="feedA"></div>
+          </div>
+        </div>
+      </div>
+      <div class="cell good">
+        <div class="cell-head"><span>с каскадом</span><span id="feedSpec">шаг 30 ms</span></div>
+        <div class="phone">
+          <div class="screen">
+            <div class="screen-bar">Каталог</div>
+            <div class="screen-body" id="feedB"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="params">
+      <div class="param">
+        <span class="plabel">шаг каскада</span>
+        <input type="range" id="fdStep" min="0" max="90" step="5" value="30">
+        <div class="ticks" style="margin-top:7px">сейчас <b id="fdStepV">30</b> ms &nbsp;·&nbsp; токен stagger-small 30</div>
+      </div>
+      <div class="param">
+        <span class="plabel">сколько элементов грузим</span>
+        <input type="range" id="fdCount" min="3" max="12" step="1" value="6">
+        <div class="ticks" style="margin-top:7px">сейчас <b id="fdCountV">6</b></div>
+      </div>
+      <div class="param">
+        <span class="plabel">вид компонента</span>
+        <div class="radios">
+          <label><input type="radio" name="fdType" value="list" checked><span><b>List</b> — плотные строки, элементов на экране много.</span></label>
+          <label><input type="radio" name="fdType" value="cards"><span><b>Card</b> — крупные плитки в две колонки, элементов меньше.</span></label>
+        </div>
+      </div>
+      <div class="param">
+        <span class="plabel">потолок stagger-max = 180 ms</span>
+        <div class="radios">
+          <label><input type="radio" name="fdCapMode" value="compress" checked><span><b>Сжать шаг</b> — интервалы уменьшаются так, чтобы вся выкладка уложилась в 180 ms. Спацинг остаётся ровным.</span></label>
+          <label><input type="radio" name="fdCapMode" value="clamp"><span><b>Обрезать</b> — шаг сохраняется, но всё, что выходит за 180 ms, появляется одновременно. В хвосте образуется слипшаяся группа.</span></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="meters">
+      <div><b id="fdEff">30 ms</b>фактический шаг</div>
+      <div><b id="fdLast">150 ms</b>ждёт последний элемент</div>
+      <div><b id="fdTotal">300 ms</b>вся выкладка целиком</div>
+      <div id="fdCapCell"><b id="fdCapState">не нужен</b>потолок</div>
+    </div>
+
+    <div class="controls">
+      <button class="act" id="fdLoad">Загрузить экран</button>
+      <button class="act ghost" id="fdMore">Догрузить страницу</button>
+      <button class="act ghost" id="fdNoCap">Один раз без потолка</button>
+      <button class="act ghost" id="fdReset">Сбросить</button>
+    </div>
+
+    <p class="notice"><b>Начните так.</b> Нажмите «Загрузить экран» — сначала появится скелетон, через 700 ms он сменится контентом. Слева всё возникает разом, справа выкладывается. Потолок 180 ms здесь действует всегда, как в системе: сколько бы элементов вы ни поставили, последний ждёт не дольше 180 ms.</p>
+    <p class="notice"><b>Зачем потолок.</b> Поставьте 12 элементов и шаг 90 ms, потом нажмите «Один раз без потолка» — последняя карточка появится через 990 ms. Экран уже загрузился, а нижние товары ещё едут. Дальше нажмите обычную «Загрузить экран» — то же число элементов уложится в 180 ms.</p>
+    <p class="notice"><b>Сжать или обрезать — это разные решения.</b> При <b>сжатии</b> шаг пересчитывается: 12 элементов при запрошенных 90 ms получат фактические 16 ms, интервалы останутся равными, выкладка сохранит ритм. При <b>обрезке</b> первые элементы идут с полным шагом, а всё, что не влезло в 180 ms, появляется одновременно — в хвосте видна слипшаяся группа, и она читается как сбой. Поэтому в системе принято сжатие: смотрите на счётчик «фактический шаг», он показывает пересчитанное значение.</p>
+    <p class="notice"><b>List и card требуют разного запрошенного шага.</b> Переключите вид на карточки при шаге 30 ms — каскад почти не читается, потому что плитки идут по две в ряд и соседи появляются одновременно. Крупным элементам нужен шаг ближе к 50 ms, плотным строкам списка хватает 20–30 ms. Правило: шаг подбирается под плотность компонента, а потолок один на систему.</p>
+    <p class="notice"><b>Кнопка «Догрузить страницу» — важный случай.</b> Каскад применяется только к новой порции, а уже показанные элементы не трогаются. Частая ошибка — перезапустить анимацию всего списка при подгрузке: экран мигает целиком, и пользователь теряет место, где читал. Каскад анимирует появление, а не перерисовку.</p>
+    <p class="notice"><b>Чего каскадом делать нельзя.</b> Ставить его на элементы, которые появляются при скролле: пользователь уже долистал, ждать он не готов. Каскад — только для первой отрисовки экрана и для новой порции при подгрузке. И в режиме Reduced шаг обнуляется полностью: последовательное появление само по себе создаёт ощущение движения по экрану.</p>
+
+
+    <p class="sub">Задержка содержимого: 0 против 60ms</p>
+    <div class="pair">
+      <div class="cell">
+        <div class="cell-head"><span>без задержки</span><span>текст проявляется вместе с ростом</span></div>
+        <div class="acc" id="accA">
+          <div class="acc-head" data-acc="A">Описание товара<span class="chev">›</span></div>
+          <div class="acc-body"><div class="acc-inner"><div class="acc-text">Состав, размеры, условия доставки и возврата. Текст проявляется одновременно с ростом панели.</div></div></div>
+        </div>
+      </div>
+      <div class="cell good">
+        <div class="cell-head"><span>с задержкой</span><span>delay-accordion-content 60ms</span></div>
+        <div class="acc" id="accB">
+          <div class="acc-head" data-acc="B">Описание товара<span class="chev">›</span></div>
+          <div class="acc-body"><div class="acc-inner"><div class="acc-text" id="accTextB">Состав, размеры, условия доставки и возврата. Текст ждёт, пока панель наберёт высоту.</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <p class="notice"><b>Что заметить.</b> Разница тонкая, ловится со второго-третьего раза. Слева текст проявляется, пока панель ещё растёт, и на миг выглядит смазанным. Справа панель сначала открывает место, потом в нём появляется текст.</p>
+  </section>
+
+  <!-- ============ 4. PRODUCTIVE / EXPRESSIVE ============ -->
+  <section class="bench">
+    <p class="bench-tag">Группа 04</p>
+    <h2>productive и expressive — модель Carbon</h2>
+    <p class="why">Carbon делит моушен не по компонентам, а по <b>характеру момента</b>. Productive (рабочий) — когда пользователь решает задачу: быстро и незаметно. Expressive (выразительный) — редкие важные моменты: медленнее и заметнее. Каждый стиль имеет три кривые по направлению, итого шесть. Ниже слева productive, справа expressive — с одинаковым направлением и одинаковой длительностью, чтобы разница принадлежала только стилю.</p>
+
+    <div class="pair">
+      <div class="cell">
+        <div class="cell-head"><span class="tag-p">productive</span><span id="cSpecP">cubic-bezier(0.2, 0, 0.38, 0.9)</span></div>
+        <div class="cstage">
+          <div class="ccard" id="cCardP">
+            <div class="ln"></div><div class="ln short"></div>
+          </div>
+        </div>
+      </div>
+      <div class="cell">
+        <div class="cell-head"><span class="tag-e">expressive</span><span id="cSpecE">cubic-bezier(0.4, 0.14, 0.3, 1)</span></div>
+        <div class="cstage">
+          <div class="ccard alt" id="cCardE">
+            <div class="ln"></div><div class="ln short"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="trace-wrap">
+      <canvas id="ccurve" height="120"></canvas>
+      <div class="trace-legend">
+        <span><i class="k-prod"></i>productive &nbsp;&nbsp;<i class="k-expr"></i>expressive &nbsp;&nbsp;<i class="k-lin"></i>линейно</span>
+        <span>прогресс по времени</span>
+      </div>
+    </div>
+
+    <div class="params">
+      <div class="param">
+        <span class="plabel">направление</span>
+        <div class="radios">
+          <label><input type="radio" name="cDir" value="entrance" checked><span><b>entrance</b> — элемент появляется</span></label>
+          <label><input type="radio" name="cDir" value="exit"><span><b>exit</b> — элемент исчезает</span></label>
+          <label><input type="radio" name="cDir" value="standard"><span><b>standard</b> — элемент был и остался, меняет позицию</span></label>
+        </div>
+      </div>
+      <div class="param">
+        <span class="plabel">длительность Carbon</span>
+        <input type="range" id="cDur" min="0" max="5" step="1" value="2">
+        <div class="ticks" style="margin-top:7px"><b id="cDurName">moderate-01</b> · <b id="cDurMs">150</b> ms</div>
+        <div class="ticks" style="margin-top:6px;line-height:1.7">
+          fast-01 70 · fast-02 110 · moderate-01 150<br>moderate-02 240 · slow-01 400 · slow-02 700
+        </div>
+      </div>
+    </div>
+
+    <div class="meters">
+      <div><b id="cQP">— %</b>productive · пройдено за четверть времени</div>
+      <div><b id="cQE">— %</b>expressive · пройдено за четверть времени</div>
+      <div id="cDevCell"><b id="cDev">— %</b>макс. расхождение кривых</div>
+      <div><b id="cDevAt">—</b>в момент</div>
+    </div>
+
+    <div class="controls">
+      <button class="act" id="cPlay">Проиграть</button>
+      <button class="act ghost" id="cPlay5">Проиграть 5 раз подряд</button>
+      <button class="act ghost" id="cReset">Сбросить</button>
+    </div>
+
+    <p class="notice"><b>Сначала попробуйте крайние длительности.</b> На <code>fast-01</code> (70 ms) разницу между стилями поймать невозможно — 70 миллисекунд слишком мало, чтобы форма кривой успела проявиться. На <code>slow-02</code> (700 ms) разница очевидна. Отсюда практический вывод, которого нет в документации Carbon прямым текстом: <b>expressive имеет смысл только на длинных длительностях</b>. Ставить выразительную кривую на 70 ms — расход токена впустую.</p>
+    <p class="notice"><b>Счётчик «пройдено за четверть времени» показывает характер стиля.</b> На <code>entrance</code> productive за первую четверть проходит 44 % пути, expressive — 52 %: выразительный вход стартует резче, а потом дольше доезжает. На <code>standard</code> наоборот: productive 31 %, expressive 26 % — выразительное перемещение медленнее набирает ход. Это и есть разница между «сработало» и «происходит».</p>
+    <p class="notice"><b>Теперь переключите на exit — и посмотрите на расхождение кривых.</b> Оно упадёт до 2,6 %, счётчик загорится оранжевым. Это честный вывод, которого нет в документации: у Carbon <b>expressive exit почти не отличается от productive exit</b>. Разница между стилями живёт в появлении и в перемещении, а на исчезновении её практически нет. Практический смысл: заводить отдельный выразительный токен на выход не обязательно — экономия двух токенов без потери качества.</p>
+    <p class="notice"><b>Заодно посмотрите на форму exit-кривой на графике.</b> Она уходит вверх почти вертикально — элемент, который исчезает, в конце ускоряется. Ставить на исчезновение кривую entrance — частая ошибка: элемент будто нерешительно тает.</p>
+    <p class="notice"><b>Кнопка «Проиграть 5 раз подряд» — главный аргумент.</b> Productive выдерживает повторение спокойно. Expressive на пятом разе начинает раздражать, а в реальном приложении такое движение случится сотни раз за сессию. Именно поэтому Carbon предписывает <b>резервировать</b> expressive: его не выбирают по вкусу, его выделяют конкретным редким моментам.</p>
+    <p class="notice"><b>Как это лежит в нашей системе.</b> Продуктовый интерфейс ритейла живёт на productive целиком. Expressive существует ровно в шести названных комплектах — корзина, счётчик, оформленный заказ, бонус, промо, онбординг — и все они на <code>moderate-02</code> и медленнее, потому что на быстрых длительностях выразительность не читается. Длительность при этом Carbon предлагает считать от размера элемента: это формула из первого блока, <code>55 + 14 × √дистанция</code>.</p>
+  </section>
+
+  <div class="foot">
+    <h3>Итог</h3>
+    <ol>
+      <li><b>spring</b> нужен там, где движение начинается не с нуля или может быть прервано. Три места в приложении: шторка под пальцем, возврат списка, сдвиг стопки тостов.</li>
+      <li><b>Три параметра пружины</b> работают вместе: stiffness тянет к цели, damping гасит колебания, mass сопротивляется обоим. Частота — √(stiffness/mass), поэтому масса дублирует жёсткость и в системе зафиксирована на 1. Отскок зависит только от damping. Счётчик «damping для SwiftUI» показывает, почему пересчёт между платформами обязателен.</li>
+      <li><b>Жест без пружины</b> эмулируется адаптивной длительностью: <code>расстояние / скорость × множитель</code> в рамках 120–420 ms. Работает и заметно лучше фиксированного значения, но не даёт прерываемости, делает отскок неподвижным и выносит длительность из токена в код. Запасной вариант для платформ без физики.</li>
+      <li><b>transform</b> задаёт расстояние и масштаб. Даёт направление появлению, осязаемость нажатию — и служит выключателем движения в режиме Reduced.</li>
+      <li><b>timing</b> — паузы. Защищает от мигания подсказок, превращает группу в список, разводит по времени рост панели и появление текста.</li>
+      <li><b>productive и expressive</b> — деление по характеру момента, а не по компоненту. Шесть кривых: два стиля × три направления. Разница между стилями читается только на длительностях от 240 ms и выше, а на исчезновении её почти нет — кривые расходятся всего на 2,6 %. Expressive резервируется под названные редкие моменты, иначе он расползается и перестаёт быть выразительным.</li>
+      <li><b>Каскад при загрузке</b> ставится только на первую отрисовку экрана и на новую порцию при подгрузке — не на элементы, приходящие из скролла, и не на перерисовку уже показанного. Запрошенный шаг подбирается под плотность: 20–30 ms для строк списка, около 50 ms для крупных карточек. Потолок <code>stagger-max 180 ms</code> действует всегда и применяется <b>сжатием шага</b>, а не обрезкой хвоста: интервалы остаются ровными, слипшейся группы в конце не возникает.</li>
+      <li><b>Reduced</b> обнуляет transform и каскад, снимает отскок, ограничивает длительность 110ms. Прозрачность остаётся: головокружение вызывает перемещение по экрану, а не плавное проявление. Спиннер и движение под пальцем не отключаются — первое несёт информацию, второе управляется пользователем.</li>
+    </ol>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var reducedEl = document.getElementById('reduced');
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    reducedEl.checked = true;
+  }
+  function reduced(){ return reducedEl.checked; }
+
+  /* Запуск анимации через Web Animations API. Надёжнее CSS-переходов на
+     только что созданных элементах: там браузер иногда не успевает
+     зафиксировать стартовое состояние и переход не запускается вовсе. */
+  function anim(el, keyframes, opts){
+    if (el.getAnimations) el.getAnimations().forEach(function(a){ a.cancel(); });
+    if (!el.animate) return null;
+    return el.animate(keyframes, opts);
+  }
+
+  /* =============== 1. SPRING =============== */
+  var MAX = 150;                    // ход панели, px
+  var EASE = 'cubic-bezier(0,0,.38,.9)';
+  var sheetA = document.getElementById('sheetA');
+  var sheetB = document.getElementById('sheetB');
+  var velOut = document.getElementById('vel');
+
+  var posA = 0, posB = 0, velB = 0, targetB = 0, raf = null;
+  var dragging = false, startPointer = 0, startPos = 0;
+  var lastY = 0, lastT = 0, pointerVel = 0;
+
+  function paint(){
+    sheetA.style.transform = 'translateY(' + posA + 'px)';
+    sheetB.style.transform = 'translateY(' + posB + 'px)';
+  }
+  paint();
+
+  function stopTween(){ sheetA.style.transition = 'none'; }
+
+  function tweenA(target){
+    var d = reduced() ? 110 : 350;
+    sheetA.style.transition = 'transform ' + d + 'ms ' + EASE;
+    posA = target;
+    sheetA.style.transform = 'translateY(' + target + 'px)';
+  }
+
+  function springB(target, v0){
+    targetB = target;
+    velB = v0;
+    if (reduced()) { posB = target; paint(); return; }
+    if (raf) return;
+    var last = performance.now();
+    (function loop(now){
+      var dt = Math.min((now - last) / 1000, 1/60);
+      last = now;
+      var k = 650, c = 2 * 1.0 * Math.sqrt(k);   // damping ratio = 1
+      var a = (-k * (posB - targetB) - c * velB);
+      velB += a * dt;
+      posB += velB * dt;
+      if (Math.abs(posB - targetB) < 0.4 && Math.abs(velB) < 6) {
+        posB = targetB; velB = 0; paint(); raf = null; return;
+      }
+      paint();
+      raf = requestAnimationFrame(loop);
+    })(last);
+  }
+
+  function decide(pos, v){
+    if (v > 700) return MAX;
+    if (v < -700) return 0;
+    return pos > MAX / 2 ? MAX : 0;
+  }
+
+  function release(v){
+    var t = decide(posA, v);
+    tweenA(t);
+    springB(t, v);
+    velOut.textContent = Math.round(Math.abs(v));
+  }
+
+  document.querySelectorAll('.stage').forEach(function(stage){
+    stage.addEventListener('pointerdown', function(e){
+      if (raf) { cancelAnimationFrame(raf); raf = null; }
+      stopTween();
+      posA = posB = Math.max(posA, 0);
+      dragging = true;
+      startPointer = e.clientY;
+      startPos = posA;
+      lastY = e.clientY; lastT = performance.now(); pointerVel = 0;
+      stage.setPointerCapture(e.pointerId);
+    });
+    stage.addEventListener('pointermove', function(e){
+      if (!dragging) return;
+      var val = startPos + (e.clientY - startPointer);
+      posA = posB = Math.max(0, Math.min(MAX, val));
+      var now = performance.now(), dt = now - lastT;
+      if (dt > 8) {
+        pointerVel = (e.clientY - lastY) / dt * 1000;
+        lastY = e.clientY; lastT = now;
+        velOut.textContent = Math.round(Math.abs(pointerVel));
+      }
+      paint();
+    });
+    stage.addEventListener('pointerup', function(){
+      if (!dragging) return;
+      dragging = false;
+      release(pointerVel);
+    });
+    stage.addEventListener('pointercancel', function(){ dragging = false; });
+  });
+
+  document.getElementById('flick').addEventListener('click', function(){
+    if (raf) { cancelAnimationFrame(raf); raf = null; }
+    stopTween();
+    posA = posB = MAX * 0.62;
+    paint();
+    // даём кадр, чтобы позиция применилась без анимации
+    requestAnimationFrame(function(){ release(-1900); });
+  });
+
+  document.getElementById('interrupt').addEventListener('click', function(){
+    if (raf) { cancelAnimationFrame(raf); raf = null; }
+    stopTween();
+    posA = posB = MAX; paint();
+    requestAnimationFrame(function(){
+      tweenA(0); springB(0, 0);
+      setTimeout(function(){ tweenA(MAX); springB(MAX, velB); }, 130);
+    });
+  });
+
+  document.getElementById('resetSheets').addEventListener('click', function(){
+    if (raf) { cancelAnimationFrame(raf); raf = null; }
+    stopTween(); posA = posB = 0; velB = 0; paint(); velOut.textContent = '0';
+  });
+
+  /* ----- стенд пружины: stiffness + damping + mass на одном экране ----- */
+  var sheetP  = document.getElementById('sheetP');
+  var pgK = document.getElementById('pgK');
+  var pgZ = document.getElementById('pgZ');
+  var pgM = document.getElementById('pgM');
+  var pgKv = document.getElementById('pgKv');
+  var pgZv = document.getElementById('pgZv');
+  var pgMv = document.getElementById('pgMv');
+  var pgSpec   = document.getElementById('pgSpec');
+  var pgOmega  = document.getElementById('pgOmega');
+  var pgSettle = document.getElementById('pgSettle');
+  var pgBounce = document.getElementById('pgBounce');
+  var pgBounceCell = document.getElementById('pgBounceCell');
+  var pgOver   = document.getElementById('pgOver');
+  var pgSwift  = document.getElementById('pgSwift');
+  var canvas = document.getElementById('trace');
+  var ctx = canvas.getContext('2d');
+
+  function K(){ return parseFloat(pgK.value); }
+  function Z(){ return parseFloat(pgZ.value); }
+  function M(){ return parseFloat(pgM.value); }
+
+  var pgPos = 0, pgVel = 0, pgTarget = 0, pgRaf = null;
+  var samples = [], sampleStart = 0, peakPos = 0, startPos = 0;
+
+  function pgPaint(){ sheetP.style.transform = 'translateY(' + pgPos + 'px)'; }
+  function pgStop(){ if (pgRaf){ cancelAnimationFrame(pgRaf); pgRaf = null; } }
+  pgPaint();
+
+  var WINDOW = 1200; // ms, окно графика
+
+  function sizeCanvas(){
+    var w = canvas.parentNode.clientWidth;
+    var dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.max(w, 120) * dpr;
+    canvas.style.width = '100%';
+    canvas.height = 96 * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawTrace();
+  }
+
+  function drawTrace(){
+    var w = canvas.width / (window.devicePixelRatio || 1);
+    var h = 96, pad = 10;
+    ctx.clearRect(0, 0, w, h);
+
+    // линия цели
+    ctx.strokeStyle = '#C9D2CC';
+    ctx.setLineDash([3, 4]);
+    ctx.lineWidth = 1;
+    var yTarget = pad + (1 - normalize(pgTarget)) * (h - pad * 2);
+    ctx.beginPath(); ctx.moveTo(0, yTarget); ctx.lineTo(w, yTarget); ctx.stroke();
+    ctx.setLineDash([]);
+
+    if (samples.length < 2) return;
+    ctx.strokeStyle = '#1E49C9';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    for (var i = 0; i < samples.length; i++){
+      var s = samples[i];
+      var x = Math.min(s.t / WINDOW, 1) * w;
+      var y = pad + (1 - normalize(s.p)) * (h - pad * 2);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+
+  function normalize(p){
+    // 0 = панель открыта (сверху), 1 = закрыта (внизу) — рисуем открытое сверху
+    return 1 - Math.max(-0.35, Math.min(1.35, p / MAX));
+  }
+
+  function pgTo(target, v0){
+    pgTarget = target; pgVel = v0;
+    startPos = pgPos; peakPos = pgPos;
+    samples = [{ t: 0, p: pgPos }];
+    sampleStart = performance.now();
+
+    if (reduced()){ pgStop(); pgPos = target; pgPaint(); drawTrace(); updateOvershoot(); return; }
+    if (pgRaf) return;
+    var last = performance.now();
+    function loop(now){
+      var dt = Math.min((now - last) / 1000, 1/60);
+      last = now;
+      var k = K(), m = M(), c = 2 * Z() * Math.sqrt(k * m);
+      var a = (-k * (pgPos - pgTarget) - c * pgVel) / m;
+      pgVel += a * dt;
+      pgPos += pgVel * dt;
+
+      if ((pgTarget - startPos) !== 0){
+        var beyond = (pgPos - pgTarget) / (pgTarget - startPos);
+        if (beyond < 0 && Math.abs(pgPos - pgTarget) > Math.abs(peakPos - pgTarget)) peakPos = pgPos;
+      }
+
+      var t = now - sampleStart;
+      if (t <= WINDOW) samples.push({ t: t, p: pgPos });
+      drawTrace();
+
+      if (Math.abs(pgPos - pgTarget) < 0.3 && Math.abs(pgVel) < 5){
+        pgPos = pgTarget; pgVel = 0; pgPaint(); drawTrace(); pgRaf = null; updateOvershoot(); return;
+      }
+      pgPaint();
+      pgRaf = requestAnimationFrame(loop);
+    }
+    pgRaf = requestAnimationFrame(loop);
+  }
+
+  function updateOvershoot(){
+    var travel = Math.abs(pgTarget - startPos);
+    var over = travel > 1 ? Math.abs(peakPos - pgTarget) / travel * 100 : 0;
+    pgOver.textContent = Math.round(over) + ' %';
+  }
+
+  var pgDrag = false, pgSp = 0, pgSs = 0, pgLy = 0, pgLt = 0, pgPv = 0;
+  document.querySelectorAll('.stage[data-stage="pg"]').forEach(function(stage){
+    stage.addEventListener('pointerdown', function(e){
+      pgStop();
+      pgDrag = true; pgSp = e.clientY; pgSs = pgPos;
+      pgLy = e.clientY; pgLt = performance.now(); pgPv = 0;
+      samples = []; drawTrace();
+      stage.setPointerCapture(e.pointerId);
+    });
+    stage.addEventListener('pointermove', function(e){
+      if (!pgDrag) return;
+      pgPos = Math.max(0, Math.min(MAX, pgSs + (e.clientY - pgSp)));
+      pgPaint();
+      var now = performance.now(), dt = now - pgLt;
+      if (dt > 8){
+        pgPv = (e.clientY - pgLy) / dt * 1000;
+        pgLy = e.clientY; pgLt = now;
+        velOut.textContent = Math.round(Math.abs(pgPv));
+      }
+    });
+    stage.addEventListener('pointerup', function(){
+      if (!pgDrag) return;
+      pgDrag = false;
+      pgTo(decide(pgPos, pgPv), pgPv);
+    });
+    stage.addEventListener('pointercancel', function(){ pgDrag = false; });
+  });
+
+  document.getElementById('pgFlick').addEventListener('click', function(){
+    pgStop(); pgPos = MAX * 0.62; pgPaint();
+    requestAnimationFrame(function(){ pgTo(0, -1900); });
+  });
+  document.getElementById('pgToggle').addEventListener('click', function(){
+    pgStop();
+    pgTo(pgPos > MAX / 2 ? 0 : MAX, 0);
+  });
+
+  var PRESETS = {
+    gesture: [650, 1.0, 1.0],
+    bouncy:  [500, 0.6, 1.0],
+    heavy:   [650, 1.0, 3.0],
+    loose:   [300, 0.35, 1.0]
+  };
+  document.querySelectorAll('[data-preset]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var p = PRESETS[btn.dataset.preset];
+      pgK.value = p[0]; pgZ.value = p[1]; pgM.value = p[2];
+      syncPg();
+      pgStop(); pgPos = MAX; pgPaint();
+      requestAnimationFrame(function(){ pgTo(0, 0); });
+    });
+  });
+
+  function syncPg(){
+    var k = K(), z = Z(), m = M();
+    pgKv.textContent = k;
+    pgZv.textContent = z.toFixed(2);
+    pgMv.textContent = m.toFixed(1);
+    pgSpec.textContent = k + ' · ' + z.toFixed(2) + ' · ' + m.toFixed(1);
+
+    var w = Math.sqrt(k / m);
+    pgOmega.textContent = w.toFixed(1);
+    pgSettle.textContent = Math.round(4000 / (Math.max(z, 0.2) * w)) + ' ms';
+
+    var bouncy = z < 0.995;
+    pgBounce.textContent = bouncy ? 'есть' : 'нет';
+    pgBounceCell.classList.toggle('hot', bouncy);
+    if (!bouncy) pgOver.textContent = '0 %';
+
+    pgSwift.textContent = (2 * z * Math.sqrt(k * m)).toFixed(1);
+  }
+  [pgK, pgZ, pgM].forEach(function(el){ el.addEventListener('input', syncPg); });
+  syncPg();
+  window.addEventListener('resize', sizeCanvas);
+  sizeCanvas();
+  /* ----- пружина против кривой-двойника ----- */
+  var sheetE = document.getElementById('sheetE');
+  var sheetF = document.getElementById('sheetF');
+  var canvas2 = document.getElementById('trace2');
+  var ctx2 = canvas2.getContext('2d');
+  var twSpringSpec = document.getElementById('twSpringSpec');
+  var twCurveSpec = document.getElementById('twCurveSpec');
+  var twVelOut = document.getElementById('twVelOut');
+  var twMs = document.getElementById('twMs');
+  var twOverS = document.getElementById('twOverS');
+  var twOverC = document.getElementById('twOverC');
+  var twDev = document.getElementById('twDev');
+
+  var TW = {
+    gesture: { k:650, z:1.0, m:1, ms:290, ease:'cubic-bezier(.27,.32,.14,1)',  spec:'650 · 1.0 · 1', dev:'1.8 %' },
+    bouncy:  { k:500, z:0.6, m:1, ms:400, ease:'cubic-bezier(.49,1.6,.15,.96)', spec:'500 · 0.6 · 1', dev:'8.4 %' }
+  };
+  function twCfg(){ return TW[document.querySelector('input[name="twMode"]:checked').value]; }
+  function twAdaptive(){ return document.querySelector('input[name="twVel"]:checked').value === 'adaptive'; }
+
+  var WIN2 = 600;
+  var posS = 0, velS = 0, tgtS = 0, rafS = null;
+  var trS = [], trC = [], trStart = 0, startS = 0, peakS = 0, peakC = 0, tgtNow = 0;
+
+  function curvePos(){
+    var t = getComputedStyle(sheetF).transform;
+    if (!t || t === 'none') return 0;
+    var m = t.match(/matrix.*\((.+)\)/);
+    if (!m) return 0;
+    var v = m[1].split(', ').map(Number);
+    return v.length === 6 ? v[5] : v[13];
+  }
+
+  function norm(v){ return 1 - Math.max(-0.35, Math.min(1.35, v / MAX)); }
+
+  function draw2(){
+    var dpr = window.devicePixelRatio || 1;
+    var w = canvas2.width / dpr, h = 96, pad = 10;
+    ctx2.clearRect(0, 0, w, h);
+    ctx2.strokeStyle = '#C9D2CC'; ctx2.lineWidth = 1;
+    ctx2.setLineDash([3, 4]);
+    var yT = pad + (1 - norm(tgtNow)) * (h - pad * 2);
+    ctx2.beginPath(); ctx2.moveTo(0, yT); ctx2.lineTo(w, yT); ctx2.stroke();
+    ctx2.setLineDash([]);
+    [[trS, '#1E49C9', []], [trC, '#14201B', [4, 3]]].forEach(function(set){
+      var pts = set[0];
+      if (pts.length < 2) return;
+      ctx2.strokeStyle = set[1]; ctx2.lineWidth = 1.6; ctx2.setLineDash(set[2]);
+      ctx2.beginPath();
+      for (var i = 0; i < pts.length; i++){
+        var x = Math.min(pts[i].t / WIN2, 1) * w;
+        var y = pad + (1 - norm(pts[i].p)) * (h - pad * 2);
+        if (i === 0) ctx2.moveTo(x, y); else ctx2.lineTo(x, y);
+      }
+      ctx2.stroke(); ctx2.setLineDash([]);
+    });
+  }
+
+  function size2(){
+    var dpr = window.devicePixelRatio || 1;
+    canvas2.width = Math.max(canvas2.parentNode.clientWidth, 120) * dpr;
+    canvas2.height = 96 * dpr;
+    ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw2();
+  }
+
+  function twStop(){ if (rafS){ cancelAnimationFrame(rafS); rafS = null; } }
+  function twPaintS(){ sheetE.style.transform = 'translateY(' + posS + 'px)'; }
+
+  function twRelease(v){
+    var c = twCfg();
+    var target = decide(posS, v);
+    var dist = Math.abs(target - posS);
+
+    // ---- длительность кривой
+    var ms = c.ms;
+    if (twAdaptive()){
+      var vAbs = Math.max(Math.abs(v), 1);
+      var raw = dist / vAbs * 1000 * 1.7;
+      ms = Math.round(Math.max(c.ms * 0.45, Math.min(c.ms, raw)));
+    }
+    if (reduced()) ms = 110;
+
+    // ---- сброс графика
+    startS = posS; peakS = posS; peakC = posS; tgtNow = target;
+    trS = [{ t: 0, p: posS }];
+    trC = [{ t: 0, p: posS }];
+    trStart = performance.now();
+
+    // ---- кривая
+    sheetF.style.transition = 'none';
+    sheetF.style.transform = 'translateY(' + posS + 'px)';
+    void sheetF.offsetWidth;
+    sheetF.style.transition = 'transform ' + ms + 'ms ' + (reduced() ? 'cubic-bezier(0,0,.38,.9)' : c.ease);
+    sheetF.style.transform = 'translateY(' + target + 'px)';
+
+    // ---- пружина
+    tgtS = target; velS = v;
+    twMs.textContent = ms + ' ms';
+    twCurveSpec.textContent = ms + ' ms';
+    twVelOut.textContent = Math.round(Math.abs(v));
+    twDev.textContent = c.dev;
+
+    if (reduced()){ twStop(); posS = target; twPaintS(); draw2(); return; }
+    if (rafS) return;
+    var last = performance.now();
+    function loop(now){
+      var dt = Math.min((now - last) / 1000, 1/60); last = now;
+      var cc = 2 * c.z * Math.sqrt(c.k * c.m);
+      var a = (-c.k * (posS - tgtS) - cc * velS) / c.m;
+      velS += a * dt; posS += velS * dt;
+      twPaintS();
+
+      var t = now - trStart;
+      var cp = curvePos();
+      if (t <= WIN2){ trS.push({ t: t, p: posS }); trC.push({ t: t, p: cp }); }
+      if ((tgtS - startS) !== 0){
+        if ((posS - tgtS) / (tgtS - startS) < 0 && Math.abs(posS - tgtS) > Math.abs(peakS - tgtS)) peakS = posS;
+        if ((cp - tgtS) / (tgtS - startS) < 0 && Math.abs(cp - tgtS) > Math.abs(peakC - tgtS)) peakC = cp;
+      }
+      draw2();
+
+      if (Math.abs(posS - tgtS) < 0.3 && Math.abs(velS) < 5 && t > ms){
+        posS = tgtS; velS = 0; twPaintS(); draw2(); rafS = null; twOver();
+        return;
+      }
+      rafS = requestAnimationFrame(loop);
+    }
+    rafS = requestAnimationFrame(loop);
+  }
+
+  function twOver(){
+    var travel = Math.abs(tgtNow - startS);
+    if (travel < 1){ twOverS.textContent = '0 %'; twOverC.textContent = '0 %'; return; }
+    twOverS.textContent = Math.round(Math.abs(peakS - tgtNow) / travel * 100) + ' %';
+    twOverC.textContent = Math.round(Math.abs(peakC - tgtNow) / travel * 100) + ' %';
+  }
+
+  var twDrag = false, twSp = 0, twSs = 0, twLy = 0, twLt = 0, twPv = 0;
+  document.querySelectorAll('.stage[data-stage="tw"]').forEach(function(stage){
+    stage.addEventListener('pointerdown', function(e){
+      twStop();
+      sheetF.style.transition = 'none';
+      twDrag = true; twSp = e.clientY; twSs = posS;
+      twLy = e.clientY; twLt = performance.now(); twPv = 0;
+      trS = []; trC = []; draw2();
+      stage.setPointerCapture(e.pointerId);
+    });
+    stage.addEventListener('pointermove', function(e){
+      if (!twDrag) return;
+      posS = Math.max(0, Math.min(MAX, twSs + (e.clientY - twSp)));
+      twPaintS();
+      sheetF.style.transform = 'translateY(' + posS + 'px)';
+      var now = performance.now(), dt = now - twLt;
+      if (dt > 8){
+        twPv = (e.clientY - twLy) / dt * 1000;
+        twLy = e.clientY; twLt = now;
+        twVelOut.textContent = Math.round(Math.abs(twPv));
+      }
+    });
+    stage.addEventListener('pointerup', function(){
+      if (!twDrag) return;
+      twDrag = false; twRelease(twPv);
+    });
+    stage.addEventListener('pointercancel', function(){ twDrag = false; });
+  });
+
+  function twFrom(from, v){
+    twStop();
+    sheetF.style.transition = 'none';
+    posS = from; twPaintS();
+    sheetF.style.transform = 'translateY(' + from + 'px)';
+    requestAnimationFrame(function(){ twRelease(v); });
+  }
+  document.getElementById('twToggle').addEventListener('click', function(){
+    twFrom(posS > MAX / 2 ? MAX : 0, 0);
+  });
+  document.getElementById('twFlick').addEventListener('click', function(){ twFrom(MAX * 0.72, -2200); });
+  document.getElementById('twSlow').addEventListener('click', function(){ twFrom(MAX * 0.72, -240); });
+  document.getElementById('twInterrupt').addEventListener('click', function(){
+    twFrom(MAX, -600);
+    setTimeout(function(){ twRelease(900); }, 140);
+  });
+  document.getElementById('twReset').addEventListener('click', function(){
+    twStop(); sheetF.style.transition = 'none';
+    posS = 0; twPaintS(); sheetF.style.transform = 'translateY(0)';
+    trS = []; trC = []; tgtNow = 0; draw2();
+    twVelOut.textContent = '0'; twOverS.textContent = '0 %'; twOverC.textContent = '0 %';
+  });
+
+  function syncTw(){
+    var c = twCfg();
+    twSpringSpec.textContent = c.spec;
+    twCurveSpec.textContent = c.ms + ' ms';
+    twMs.textContent = c.ms + ' ms';
+    twDev.textContent = c.dev;
+    document.querySelectorAll('input[name="twMode"],input[name="twVel"]').forEach(function(r){ r.disabled = reduced(); });
+  }
+  document.querySelectorAll('input[name="twMode"],input[name="twVel"]').forEach(function(r){
+    r.addEventListener('change', syncTw);
+  });
+  syncTw();
+  window.addEventListener('resize', size2);
+  size2();
+  /* =============== 2. TRANSFORM =============== */
+  var toastA = document.getElementById('toastA');
+  var toastB = document.getElementById('toastB');
+  var toastBsub = document.getElementById('toastBsub');
+  var offset = document.getElementById('offset');
+  var offsetVal = document.getElementById('offsetVal');
+  var tHide = null;
+
+  function offVal(){ return reduced() ? 0 : parseInt(offset.value, 10); }
+
+  function syncOffsetLabel(){
+    var o = offVal();
+    offsetVal.textContent = o;
+    toastBsub.textContent = o === 0
+      ? 'translateY 0 · scale 1 — движения нет'
+      : 'translateY ' + o + ' · scale 0.96';
+  }
+  offset.addEventListener('input', syncOffsetLabel);
+
+  function showToast(){
+    clearTimeout(tHide);
+    var d = reduced() ? 110 : 240;
+    var de = Math.round(d * 0.62);
+    var o = offVal();
+    var sc = o === 0 ? 1 : 0.96;
+    var inEase = 'cubic-bezier(0,0,.38,.9)', outEase = 'cubic-bezier(.2,0,1,.9)';
+    var from = 'translateY(' + o + 'px) scale(' + sc + ')';
+
+    toastA.style.opacity = '1';
+    anim(toastA, [{ opacity: 0 }, { opacity: 1 }], { duration: d, easing: inEase, fill: 'backwards' });
+
+    toastB.style.opacity = '1';
+    toastB.style.transform = 'none';
+    anim(toastB,
+      [{ opacity: 0, transform: from }, { opacity: 1, transform: 'none' }],
+      { duration: d, easing: inEase, fill: 'backwards' }
+    );
+
+    tHide = setTimeout(function(){
+      toastA.style.opacity = '0';
+      anim(toastA, [{ opacity: 1 }, { opacity: 0 }], { duration: de, easing: outEase, fill: 'backwards' });
+      toastB.style.opacity = '0';
+      toastB.style.transform = from;
+      anim(toastB,
+        [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: from }],
+        { duration: de, easing: outEase, fill: 'backwards' }
+      );
+    }, 1900);
+  }
+  document.getElementById('showToast').addEventListener('click', showToast);
+
+  var pressBtn = document.getElementById('pressBtn');
+  function syncPress(){ pressBtn.style.setProperty('--press', reduced() ? 1 : 0.97); }
+
+  /* =============== 3. TIMING =============== */
+  var LABELS = ['Размер', 'Состав', 'Доставка', 'Возврат', 'Отзывы'];
+  var rows = {};
+
+  ['A','B'].forEach(function(key){
+    var host = document.querySelector('.icons[data-row="' + key + '"]');
+    var items = [];
+    LABELS.forEach(function(label, i){
+      var el = document.createElement('div');
+      el.className = 'icon';
+      el.setAttribute('tabindex','0');
+      el.textContent = String(i + 1);
+      var tip = document.createElement('div');
+      tip.className = 'tip';
+      tip.textContent = label;
+      el.appendChild(tip);
+      host.appendChild(el);
+      items.push({ el: el, tip: tip, timer: null });
+
+      function enter(){ rows[key].enter(i); }
+      function leave(){ rows[key].leave(i); }
+      el.addEventListener('mouseenter', enter);
+      el.addEventListener('mouseleave', leave);
+      el.addEventListener('focus', enter);
+      el.addEventListener('blur', leave);
+    });
+
+    rows[key] = {
+      items: items,
+      host: host,
+      enter: function(i){
+        var it = items[i];
+        clearTimeout(it.timer);
+        var delay = (key === 'B' && !reduced()) ? 300 : 0;
+        it.timer = setTimeout(function(){ it.tip.classList.add('show'); }, delay);
+      },
+      leave: function(i){
+        var it = items[i];
+        clearTimeout(it.timer);
+        var delay = (key === 'B' && !reduced()) ? 100 : 0;
+        it.timer = setTimeout(function(){ it.tip.classList.remove('show'); }, delay);
+      }
+    };
+  });
+
+  document.getElementById('swipe').addEventListener('click', function(){
+    ['A','B'].forEach(function(key){
+      var row = rows[key];
+      var finger = document.getElementById('finger' + key);
+      var hostBox = row.host.getBoundingClientRect();
+      finger.style.transition = 'none';
+      finger.style.opacity = 1;
+
+      row.items.forEach(function(it, i){
+        setTimeout(function(){
+          var b = it.el.getBoundingClientRect();
+          var x = b.left - hostBox.left + b.width / 2 - 10;
+          finger.style.transition = 'transform 110ms linear';
+          finger.style.transform = 'translateX(' + x + 'px)';
+          row.enter(i);
+        }, i * 150);
+        setTimeout(function(){ row.leave(i); }, i * 150 + 140);
+      });
+
+      setTimeout(function(){
+        finger.style.transition = 'opacity 160ms linear';
+        finger.style.opacity = 0;
+        setTimeout(function(){ finger.style.transform = 'translateX(0)'; }, 200);
+      }, LABELS.length * 150 + 200);
+    });
+  });
+
+  var CHIPS = ['До 1000 ₽','Со скидкой','В наличии','Бренд','Рейтинг 4+','Бесплатная доставка'];
+  var chipsA = document.getElementById('chipsA');
+  var chipsB = document.getElementById('chipsB');
+
+  function buildChips(host){
+    host.innerHTML = '';
+    return CHIPS.map(function(text){
+      var c = document.createElement('div');
+      c.className = 'chip';
+      c.textContent = text;
+      host.appendChild(c);
+      return c;
+    });
+  }
+  var setA = buildChips(chipsA), setB = buildChips(chipsB);
+
+  document.getElementById('showChips').addEventListener('click', function(){
+    var d = reduced() ? 110 : 150;
+    var step = reduced() ? 0 : 30;
+    var ease = 'cubic-bezier(0,0,.38,.9)';
+    function play(list, stepMs){
+      list.forEach(function(c, i){
+        c.classList.add('in');
+        anim(c, [{ opacity: 0 }, { opacity: 1 }],
+          { duration: d, delay: i * stepMs, easing: ease, fill: 'backwards' });
+      });
+    }
+    play(setA, 0);
+    play(setB, step);
+  });
+
+  /* ----- каскад при загрузке экрана: list и card ----- */
+  var GOODS = [
+    ['Кроссовки Ranger Low', '42 размер · серый', '7 990 ₽'],
+    ['Худи Baseline', 'M · графит', '4 290 ₽'],
+    ['Рюкзак Carry 22L', 'чёрный', '5 490 ₽'],
+    ['Термокружка Steady', '450 мл', '1 890 ₽'],
+    ['Футболка Plain', 'L · белый', '1 590 ₽'],
+    ['Кепка Field', 'один размер', '2 190 ₽'],
+    ['Носки Daily, 3 пары', '41–43', '890 ₽'],
+    ['Ремень Solid', '100 см · кожа', '3 390 ₽'],
+    ['Шапка Knit', 'один размер', '2 490 ₽'],
+    ['Перчатки Grip', 'M · чёрный', '2 890 ₽'],
+    ['Шарф Loop', 'шерсть', '3 190 ₽'],
+    ['Ботинки Trail Mid', '42 размер', '11 490 ₽']
+  ];
+
+  var feedA = document.getElementById('feedA');
+  var feedB = document.getElementById('feedB');
+  var fdStep = document.getElementById('fdStep');
+  var fdStepV = document.getElementById('fdStepV');
+  var fdCount = document.getElementById('fdCount');
+  var fdCountV = document.getElementById('fdCountV');
+  var fdEff = document.getElementById('fdEff');
+  var fdLast = document.getElementById('fdLast');
+  var fdTotal = document.getElementById('fdTotal');
+  var fdCapState = document.getElementById('fdCapState');
+  var fdCapCell = document.getElementById('fdCapCell');
+  var feedSpec = document.getElementById('feedSpec');
+  var STAGGER_MAX = 180, ITEM_MS = 150;
+  var fdTimer = null, shownCount = 0;
+
+  function fdType(){ return document.querySelector('input[name="fdType"]:checked').value; }
+  function fdCapMode(){ return document.querySelector('input[name="fdCapMode"]:checked').value; }
+  function fdStepMs(){ return reduced() ? 0 : parseInt(fdStep.value, 10); }
+
+  /* потолок 180 ms применяется всегда: либо сжатием шага, либо обрезкой хвоста */
+  function fdPlan(n, ignoreCap){
+    var step = fdStepMs();
+    var raw = (n - 1) * step;
+    var eff = step, clumped = 0;
+    var capped = !ignoreCap && raw > STAGGER_MAX && n > 1;
+
+    if (capped && fdCapMode() === 'compress') eff = STAGGER_MAX / (n - 1);
+
+    var delays = [];
+    for (var i = 0; i < n; i++){
+      var d = i * eff;
+      if (capped && fdCapMode() === 'clamp' && d > STAGGER_MAX){ d = STAGGER_MAX; clumped++; }
+      delays.push(Math.round(d));
+    }
+    return { delays: delays, eff: eff, raw: raw, capped: capped, clumped: clumped,
+             last: delays.length ? delays[delays.length - 1] : 0 };
+  }
+
+  function itemHTML(d, type, skeleton){
+    if (type === 'cards'){
+      return skeleton
+        ? '<div class="pic sk"></div><div class="ln sk"></div><div class="ln short sk"></div>'
+        : '<div class="pic"></div><div class="fname">' + d[0] + '</div><div class="fprice">' + d[2] + '</div>';
+    }
+    return skeleton
+      ? '<div class="frow"><div class="thumb sk"></div><div class="flines"><div class="ln sk"></div><div class="ln short sk"></div></div></div>'
+      : '<div class="frow"><div class="thumb"></div><div class="flines"><div class="fname">' + d[0] +
+        '</div><div class="fsub">' + d[1] + '</div></div><div class="fprice">' + d[2] + '</div></div>';
+  }
+
+  function fdBuild(host, type, from, count, skeleton, append){
+    if (!append) host.innerHTML = '';
+    host.className = 'screen-body' + (type === 'cards' ? ' cards' : '');
+    var made = [];
+    for (var i = 0; i < count; i++){
+      var el = document.createElement('div');
+      el.className = 'fitem';
+      el.innerHTML = itemHTML(GOODS[(from + i) % GOODS.length], type, skeleton);
+      if (skeleton) el.style.opacity = 1;
+      host.appendChild(el);
+      made.push(el);
+    }
+    return made;
+  }
+
+  function fdAnimate(items, delays){
+    var d = reduced() ? 110 : ITEM_MS;
+    var shift = reduced() ? 0 : 8;
+    var ease = 'cubic-bezier(0,0,.38,.9)';
+    items.forEach(function(el, i){
+      var delay = delays ? delays[i] : 0;
+      // конечное состояние ставим сразу, анимацию проигрываем от старта:
+      // fill "backwards" держит стартовый кадр в течение задержки
+      el.style.opacity = '1';
+      el.style.transform = 'none';
+      anim(el,
+        [{ opacity: 0, transform: 'translateY(' + shift + 'px)' },
+         { opacity: 1, transform: 'none' }],
+        { duration: d, delay: delay, easing: ease, fill: 'backwards' }
+      );
+    });
+  }
+
+  function fdLoadScreen(ignoreCap){
+    clearTimeout(fdTimer);
+    var type = fdType(), n = parseInt(fdCount.value, 10);
+    fdBuild(feedA, type, 0, n, true, false);
+    fdBuild(feedB, type, 0, n, true, false);
+    shownCount = n;
+    fdTimer = setTimeout(function(){
+      var a = fdBuild(feedA, type, 0, n, false, false);
+      var b = fdBuild(feedB, type, 0, n, false, false);
+      fdAnimate(a, null);
+      fdAnimate(b, fdPlan(n, ignoreCap === true).delays);
+      syncFeed(ignoreCap === true);
+    }, 700);
+  }
+
+  function fdLoadMore(){
+    if (!shownCount){ fdLoadScreen(); return; }
+    var type = fdType(), add = type === 'cards' ? 4 : 3;
+    var a = fdBuild(feedA, type, shownCount, add, false, true);
+    var b = fdBuild(feedB, type, shownCount, add, false, true);
+    shownCount += add;
+    fdAnimate(a, null);
+    fdAnimate(b, fdPlan(add, false).delays);   // каскад только у новой порции
+  }
+
+  document.getElementById('fdLoad').addEventListener('click', function(){ fdLoadScreen(false); });
+  document.getElementById('fdMore').addEventListener('click', fdLoadMore);
+  document.getElementById('fdNoCap').addEventListener('click', function(){ fdLoadScreen(true); });
+  document.getElementById('fdReset').addEventListener('click', function(){
+    clearTimeout(fdTimer);
+    feedA.innerHTML = ''; feedB.innerHTML = ''; shownCount = 0;
+    syncFeed(false);
+  });
+
+  function syncFeed(ignoreCap){
+    var n = parseInt(fdCount.value, 10);
+    var step = fdStepMs();
+    var plan = fdPlan(n, ignoreCap === true);
+
+    fdStepV.textContent = step;
+    fdCountV.textContent = n;
+    feedSpec.textContent = 'шаг ' + (plan.eff === step ? step : plan.eff.toFixed(0)) + ' ms';
+
+    fdEff.textContent = (plan.eff === step ? step : plan.eff.toFixed(0)) + ' ms';
+    fdLast.textContent = plan.last + ' ms';
+    fdTotal.textContent = (plan.last + (reduced() ? 110 : ITEM_MS)) + ' ms';
+
+    if (ignoreCap === true){
+      fdCapState.textContent = 'отключён';
+    } else if (!plan.capped){
+      fdCapState.textContent = 'не нужен';
+    } else if (fdCapMode() === 'compress'){
+      fdCapState.textContent = 'сжал ' + step + ' → ' + plan.eff.toFixed(0);
+    } else {
+      fdCapState.textContent = 'слиплись ' + plan.clumped;
+    }
+    fdCapCell.classList.toggle('hot', ignoreCap === true || (plan.capped && fdCapMode() === 'clamp'));
+
+    fdStep.disabled = reduced();
+    document.querySelectorAll('input[name="fdType"],input[name="fdCapMode"]').forEach(function(r){
+      r.disabled = reduced();
+    });
+  }
+  [fdStep, fdCount].forEach(function(el){
+    el.addEventListener('input', function(){ syncFeed(false); });
+  });
+  document.querySelectorAll('input[name="fdCapMode"]').forEach(function(r){
+    r.addEventListener('change', function(){ syncFeed(false); if (shownCount) fdLoadScreen(false); });
+  });
+  document.querySelectorAll('input[name="fdType"]').forEach(function(r){
+    r.addEventListener('change', function(){ syncFeed(false); if (shownCount) fdLoadScreen(false); });
+  });
+  syncFeed(false);
+
+  var accTextB = document.getElementById('accTextB');
+  function syncAcc(){
+    var d = reduced() ? 110 : 150;
+    var del = reduced() ? 0 : 60;
+    accTextB.style.transition = 'opacity ' + d + 'ms ' + EASE + ' ' + del + 'ms';
+    document.querySelector('#accA .acc-text').style.transition = 'opacity ' + d + 'ms ' + EASE;
+  }
+
+  document.querySelectorAll('.acc-head').forEach(function(head){
+    head.addEventListener('click', function(){
+      head.closest('.acc').classList.toggle('open');
+    });
+  });
+
+  /* =============== 4. PRODUCTIVE / EXPRESSIVE (Carbon) =============== */
+  var C_DUR = [
+    { name: 'fast-01', ms: 70 },
+    { name: 'fast-02', ms: 110 },
+    { name: 'moderate-01', ms: 150 },
+    { name: 'moderate-02', ms: 240 },
+    { name: 'slow-01', ms: 400 },
+    { name: 'slow-02', ms: 700 }
+  ];
+  var C_EASE = {
+    productive: { standard: [0.2, 0, 0.38, 0.9], entrance: [0, 0, 0.38, 0.9], exit: [0.2, 0, 1, 0.9] },
+    expressive: { standard: [0.4, 0.14, 0.3, 1], entrance: [0, 0, 0.3, 1],    exit: [0.4, 0.14, 1, 1] }
+  };
+
+  var cCardP = document.getElementById('cCardP');
+  var cCardE = document.getElementById('cCardE');
+  var cSpecP = document.getElementById('cSpecP');
+  var cSpecE = document.getElementById('cSpecE');
+  var cDurEl = document.getElementById('cDur');
+  var cDurName = document.getElementById('cDurName');
+  var cDurMs = document.getElementById('cDurMs');
+  var cQP = document.getElementById('cQP');
+  var cQE = document.getElementById('cQE');
+  var cDev = document.getElementById('cDev');
+  var cDevAt = document.getElementById('cDevAt');
+  var cDevCell = document.getElementById('cDevCell');
+  var ccv = document.getElementById('ccurve');
+  var cctx = ccv.getContext('2d');
+  var cFlip = false, cHead = -1, cHeadRaf = null, cSeries = 0;
+
+  function cDir(){ return document.querySelector('input[name="cDir"]:checked').value; }
+  function cDurTok(){ return C_DUR[parseInt(cDurEl.value, 10)]; }
+  function cCss(a){ return 'cubic-bezier(' + a[0] + ', ' + a[1] + ', ' + a[2] + ', ' + a[3] + ')'; }
+
+  /* значение кривой Безье: прогресс по нормированному времени */
+  function cBez(a, xt){
+    var x1 = a[0], y1 = a[1], x2 = a[2], y2 = a[3];
+    var lo = 0, hi = 1, u = 0.5;
+    for (var i = 0; i < 26; i++){
+      u = (lo + hi) / 2;
+      var mu = 1 - u;
+      var x = 3 * mu * mu * u * x1 + 3 * mu * u * u * x2 + u * u * u;
+      if (x < xt) lo = u; else hi = u;
+    }
+    u = (lo + hi) / 2;
+    var m = 1 - u;
+    return 3 * m * m * u * y1 + 3 * m * u * u * y2 + u * u * u;
+  }
+  /* максимальное расхождение двух кривых и момент, когда оно возникает */
+  function cSpread(a, b){
+    var best = 0, at = 0;
+    for (var i = 0; i <= 200; i++){
+      var xt = i / 200;
+      var d = Math.abs(cBez(a, xt) - cBez(b, xt));
+      if (d > best){ best = d; at = xt; }
+    }
+    return { dev: best, at: at };
+  }
+
+  function cSize(){
+    var dpr = window.devicePixelRatio || 1;
+    ccv.width = Math.max(ccv.parentNode.clientWidth, 120) * dpr;
+    ccv.height = 120 * dpr;
+    cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cDraw();
+  }
+
+  function cDraw(){
+    var dpr = window.devicePixelRatio || 1;
+    var w = ccv.width / dpr, h = 120, pad = 10;
+    var iw = w - pad * 2, ih = h - pad * 2;
+    cctx.clearRect(0, 0, w, h);
+
+    // линейная опора
+    cctx.strokeStyle = '#9AA6A0'; cctx.lineWidth = 1; cctx.setLineDash([2, 3]);
+    cctx.beginPath(); cctx.moveTo(pad, h - pad); cctx.lineTo(w - pad, pad); cctx.stroke();
+    cctx.setLineDash([]);
+
+    ['productive', 'expressive'].forEach(function(style){
+      var a = C_EASE[style][cDir()];
+      cctx.strokeStyle = style === 'productive' ? '#14201B' : '#1E49C9';
+      cctx.lineWidth = 1.8;
+      cctx.beginPath();
+      for (var i = 0; i <= 100; i++){
+        var xt = i / 100;
+        var x = pad + xt * iw;
+        var y = h - pad - cBez(a, xt) * ih;
+        if (i === 0) cctx.moveTo(x, y); else cctx.lineTo(x, y);
+      }
+      cctx.stroke();
+    });
+
+    if (cHead >= 0){
+      var hx = pad + cHead * iw;
+      cctx.strokeStyle = '#A4501C'; cctx.lineWidth = 1;
+      cctx.beginPath(); cctx.moveTo(hx, pad - 4); cctx.lineTo(hx, h - pad + 4); cctx.stroke();
+    }
+  }
+
+  function cRunHead(ms){
+    if (cHeadRaf) cancelAnimationFrame(cHeadRaf);
+    var start = performance.now();
+    (function step(now){
+      var t = (now - start) / ms;
+      if (t >= 1){ cHead = -1; cDraw(); cHeadRaf = null; return; }
+      cHead = t; cDraw();
+      cHeadRaf = requestAnimationFrame(step);
+    })(start);
+  }
+
+  function cPlayOnce(){
+    var dir = cDir(), ms = reduced() ? 110 : cDurTok().ms;
+    [['productive', cCardP], ['expressive', cCardE]].forEach(function(pair){
+      var a = C_EASE[pair[0]][dir], el = pair[1];
+      var ease = cCss(a), kf;
+
+      if (dir === 'entrance'){
+        el.style.opacity = '1'; el.style.transform = 'none';
+        kf = [{ opacity: 0, transform: reduced() ? 'none' : 'translateY(38px)' },
+              { opacity: 1, transform: 'none' }];
+      } else if (dir === 'exit'){
+        el.style.opacity = '0'; el.style.transform = reduced() ? 'none' : 'translateY(38px)';
+        kf = [{ opacity: 1, transform: 'none' },
+              { opacity: 0, transform: reduced() ? 'none' : 'translateY(38px)' }];
+      } else {
+        var span = Math.max(30, el.parentNode.clientWidth - el.offsetWidth - 28);
+        var from = cFlip ? span : 0, to = cFlip ? 0 : span;
+        el.style.opacity = '1'; el.style.transform = 'translateX(' + to + 'px)';
+        kf = [{ transform: 'translateX(' + (reduced() ? to : from) + 'px)' },
+              { transform: 'translateX(' + to + 'px)' }];
+      }
+      anim(el, kf, { duration: ms, easing: ease, fill: 'backwards' });
+    });
+    if (dir === 'standard') cFlip = !cFlip;
+    cRunHead(ms);
+  }
+
+  function cResetCards(){
+    clearTimeout(cSeries);
+    [cCardP, cCardE].forEach(function(el){
+      if (el.getAnimations) el.getAnimations().forEach(function(x){ x.cancel(); });
+      el.style.opacity = '1';
+      el.style.transform = 'translateX(0)';
+    });
+    cFlip = false; cHead = -1; cDraw();
+  }
+
+  document.getElementById('cPlay').addEventListener('click', cPlayOnce);
+  document.getElementById('cPlay5').addEventListener('click', function(){
+    clearTimeout(cSeries);
+    var gap = (reduced() ? 110 : cDurTok().ms) + 260, i = 0;
+    (function next(){
+      cPlayOnce(); i++;
+      if (i < 5) cSeries = setTimeout(next, gap);
+    })();
+  });
+  document.getElementById('cReset').addEventListener('click', cResetCards);
+
+  function syncCarbon(){
+    var dir = cDir(), tok = cDurTok();
+    var ap = C_EASE.productive[dir], ae = C_EASE.expressive[dir];
+    cSpecP.textContent = cCss(ap);
+    cSpecE.textContent = cCss(ae);
+    cDurName.textContent = tok.name;
+    cDurMs.textContent = tok.ms;
+
+    cQP.textContent = Math.round(cBez(ap, 0.25) * 100) + ' %';
+    cQE.textContent = Math.round(cBez(ae, 0.25) * 100) + ' %';
+    var sp = cSpread(ap, ae);
+    cDev.textContent = (sp.dev * 100).toFixed(1) + ' %';
+    cDevAt.textContent = Math.round(sp.at * 100) + ' % времени';
+    cDevCell.classList.toggle('hot', sp.dev < 0.04);
+
+    cDurEl.disabled = reduced();
+    document.querySelectorAll('input[name="cDir"]').forEach(function(r){ r.disabled = reduced(); });
+    cDraw();
+  }
+  cDurEl.addEventListener('input', syncCarbon);
+  document.querySelectorAll('input[name="cDir"]').forEach(function(r){
+    r.addEventListener('change', function(){ cResetCards(); syncCarbon(); });
+  });
+  window.addEventListener('resize', cSize);
+  syncCarbon();
+  cSize();
+
+  /* =============== режим Reduced =============== */
+  function syncReduced(){
+    offset.disabled = reduced();
+    [pgK, pgZ, pgM].forEach(function(el){ el.disabled = reduced(); });
+    syncOffsetLabel();
+    syncPress();
+    syncAcc();
+    syncPg();
+    syncTw();
+    syncFeed(false);
+    syncCarbon();
+    document.querySelectorAll('.cell.good .cell-head > span:last-child:not(#pgSpec):not(#twCurveSpec):not(#twSpringSpec):not(#feedSpec)').forEach(function(el){
+      if (reduced() && !el.dataset.orig) el.dataset.orig = el.textContent;
+      if (reduced()) el.textContent = 'режим Reduced';
+      else if (el.dataset.orig) el.textContent = el.dataset.orig;
+    });
+  }
+  reducedEl.addEventListener('change', syncReduced);
+  syncReduced();
+
+})();
+</script>
+</body>
+</html>
